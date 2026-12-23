@@ -5,9 +5,13 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record RegisterRequest(
-        @NotBlank @Size(min = 3, max = 50)
+        @NotBlank
+        @Size(min = 3, max = 50)
         @Pattern(regexp = "^[A-Za-z0-9_.-]+$", message = "Use only letters, numbers, dots, underscores or hyphens")
         String username,
-        @NotBlank @Size(min = 8, max = 72, message = "Password must be 8 to 72 characters")
+
+        @NotBlank
+        @Size(min = 8, max = 72, message = "Password must be 8 to 72 characters")
         String password
-) {}
+) {
+}

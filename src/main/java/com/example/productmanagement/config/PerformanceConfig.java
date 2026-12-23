@@ -18,13 +18,16 @@ import java.util.concurrent.Executor;
 @EnableCaching
 @EnableAsync
 public class PerformanceConfig {
+
     @Bean
     CacheManager cacheManager() {
         CaffeineCacheManager manager = new CaffeineCacheManager();
         manager.setCacheNames(List.of("product", "productSearch"));
         manager.setAllowNullValues(false);
-        manager.setCaffeine(Caffeine.newBuilder().maximumSize(500).expireAfterWrite(Duration.ofMinutes(2)));
-        // Delay cache eviction until a successful database transaction commits.
+        manager.setCaffeine(Caffeine.newBuilder()
+                .maximumSize(500)
+                .expireAfterWrite(Duration.ofMinutes(2)));
+        // Evict cached results only after a successful commit.
         return new TransactionAwareCacheManagerProxy(manager);
     }
 

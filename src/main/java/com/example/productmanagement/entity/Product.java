@@ -1,12 +1,19 @@
 package com.example.productmanagement.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 
 @Entity
 @Table(name = "products")
 public class Product {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
@@ -23,7 +30,8 @@ public class Product {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
-    protected Product() {}
+    protected Product() {
+    }
 
     public Product(String name, String description, BigDecimal price) {
         update(name, description, price);
@@ -36,9 +44,23 @@ public class Product {
         this.price = price;
     }
 
-    public Integer getId() { return id; }
-    public String getName() { return name; }
-    public String getDescription() { return description; }
-    public BigDecimal getPrice() { return price; }
-    public Instant getCreatedAt() { return createdAt; }
+    public Integer getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public BigDecimal getPrice() {
+        return price;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
 }

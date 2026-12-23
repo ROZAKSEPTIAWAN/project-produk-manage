@@ -8,6 +8,7 @@ import java.security.Principal;
 
 @Controller
 public class ViewController {
+
     @GetMapping({"/", "/products"})
     public String products(Model model, Principal principal) {
         model.addAttribute("username", principal.getName());

@@ -9,16 +9,16 @@ import java.util.concurrent.CompletableFuture;
 
 @Service
 public class ProductQueryService {
-    private final ProductService products;
 
-    public ProductQueryService(ProductService products) {
-        this.products = products;
+    private final ProductService productService;
+
+    public ProductQueryService(ProductService productService) {
+        this.productService = productService;
     }
 
-    // Execute blocking JPA I/O on a bounded worker pool, not the servlet request thread.
-    // ProductService starts its transaction inside that worker thread.
+    // Run the database query on a worker thread.
     @Async("productExecutor")
     public CompletableFuture<ProductPage> search(ProductSearch search) {
-        return CompletableFuture.completedFuture(products.search(search));
+        return CompletableFuture.completedFuture(productService.search(search));
     }
 }
