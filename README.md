@@ -1,162 +1,131 @@
 # Product Management
 
-A Java REST API and Thymeleaf web application for managing a shared product catalog. Users can register, authenticate, and create, view, update, delete and filter products.
+A web application to manage products using Spring Boot and Thymeleaf. Users can register, log in, and manage products from a shared catalog.
 
-## Run locally
+## Tech Stack
 
-**Prerequisites:** JDK 17 or newer, Git, and internet access on the first run (to download Maven and dependencies). No separate Maven, Node.js or database installation is required.
+- Java 17, Spring Boot, Spring Security
+- Thymeleaf, JavaScript, CSS
+- Spring Data JPA, H2 Database
+- Caffeine Cache, Log4j2
+- JUnit 5, Mockito, JaCoCo
 
-1. Clone the repository (or extract the supplied project ZIP and skip cloning).
+## Features
+
+- User registration and login
+- Product CRUD, search by name, price filter, and pagination
+- Input validation and API exception handling
+- Session authentication and CSRF protection
+- In-memory caching and asynchronous product search
+
+## Getting Started
+
+Requirements: JDK 17 or newer, Git, and internet access on the first run to download the dependencies. Maven and the database do not need to be installed separately.
+
+1. Clone the repository and open the project folder.
+
    ```bash
-   git clone <your-repository-url> product-management
-   cd product-management
+   git clone https://github.com/ROZAKSEPTIAWAN/project-produk-manage.git
+   cd project-produk-manage
    ```
-2. From the project root, start the application.
-   - Windows PowerShell: `.\mvnw.cmd spring-boot:run`.
-   - Linux/macOS: `./mvnw spring-boot:run`
-3. Open [http://localhost:8080](http://localhost:8080), create an account, then sign in.
 
-The embedded H2 database is initialized automatically in `./data/products.mv.db`. The catalog starts empty; any products you create persist across application restarts. Press Ctrl+C in the terminal to stop the app. To reset the local database, stop the application and delete the `data/` directory (**this deletes all accounts and products**).
+2. Run the application.
 
-If port 8080 is already in use, run the wrapper with `-Dspring-boot.run.arguments=--server.port=8081`, then open port 8081 instead.
+   **Windows:**
 
-## Technology and design
+   ```cmd
+   mvnw.cmd spring-boot:run
+   ```
 
-- Java 17, Spring Boot, Spring MVC, Thymeleaf, vanilla JavaScript (Fetch API), responsive CSS.
-- Spring Security session authentication, BCrypt password hashing, CSRF protection, authenticated authorization.
-- Spring Data JPA (Repository Pattern), H2 file database, Jakarta Bean Validation.
-- Log4j2 console logging, centralized exception-to-HTTP response mapping.
-- Caffeine in-memory cache and Java `CompletableFuture` with a bounded async executor.
-- JUnit 5, Mockito, Spring MockMvc and JaCoCo.
+   In PowerShell, use `.\mvnw.cmd spring-boot:run`.
+
+   **Linux/macOS:**
+
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+
+3. Open http://localhost:8080, register an account, and log in.
+
+The H2 database is created automatically in the `data/` directory. Data is retained when the application is stopped.
+
+## Project Structure
 
 ```text
-Browser → Thymeleaf view → Fetch API
-                           ↓
-              Spring Security filter chain
-                           ↓
-                 REST controller → DTO validation
-                           ↓
-                      Service layer
-                 (transactions / cache)
-                           ↓
-                 Spring Data repository
-                           ↓
-                         H2
+config/        Application configuration
+controller/    REST API and web controllers
+dto/           Request and response objects
+entity/        Database entities
+exception/     Exception handling
+repository/    Database access
+service/       Business logic
 ```
 
-Package structure (under `com.example.productmanagement`):
+## API Endpoints
 
-| Package | Responsibility |
-| --- | --- |
-| config | Spring Security, cache and asynchronous execution |
-| controller | REST endpoints and MVC view routing |
-| dto | Request validation and immutable API response models |
-| entity | JPA persistence models |
-| exception | API errors and centralized handlers |
-| repository | Database access using Spring Data JPA |
-| service | Business logic, transactions, cache and async orchestration |
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | /api/auth/csrf | Get CSRF token |
+| POST | /api/auth/register | Register user |
+| POST | /api/auth/login | Login |
+| GET | /api/auth/me | Get current user |
+| POST | /api/auth/logout | Logout |
+| GET | /api/products | List and filter products |
+| GET | /api/products/{id} | Get product detail |
+| POST | /api/products | Create product |
+| PUT | /api/products/{id} | Update product |
+| DELETE | /api/products/{id} | Delete product |
 
-## API reference
+Product endpoints require an authenticated session. For POST, PUT, and DELETE, include the CSRF token in the request header.
 
-All protected API endpoints require a valid session cookie. State-changing requests also require a CSRF token. JSON request/response examples are below; login is form-urlencoded because it uses Spring Security's authentication filter.
+To test the API in Postman:
 
-| Method | Path | Access | Purpose / success status |
-| --- | --- | --- | --- |
-| GET | /api/auth/csrf | Public | Obtain CSRF header name and token, 200 |
-| POST | /api/auth/register | Public + CSRF | Register new account, 201 |
-| POST | /api/auth/login | Public + CSRF | Authenticate, set session cookie, 200 |
-| GET | /api/auth/me | Authenticated | Current username, 200 |
-| POST | /api/auth/logout | Authenticated + CSRF | Invalidate session, 204 |
-| GET | /api/products | Authenticated | Paginated list and search, 200 |
-| GET | /api/products/{id} | Authenticated | Get a product, 200 |
-| POST | /api/products | Authenticated + CSRF | Create product, 201 with Location header |
-| PUT | /api/products/{id} | Authenticated + CSRF | Update product, 200 |
-| DELETE | /api/products/{id} | Authenticated + CSRF | Delete product, 204 |
+1. GET `/api/auth/csrf` to get the token and header name.
+2. Register with JSON, for example `{"username":"reviewer","password":"example-password"}`.
+3. Log in using form-urlencoded `username` and `password`. Keep the session cookie.
+4. Fetch a new CSRF token after login, then use it for product requests.
 
-### Try the REST API (Postman)
+Example product body:
 
-Use the same Postman cookie jar throughout (base URL: `http://localhost:8080`).
+```json
+{
+  "name": "Coffee beans",
+  "description": "Floral medium roast",
+  "price": 25.50
+}
+```
 
-1. GET `/api/auth/csrf`. Keep the session cookie and copy the returned `token` value.
-2. POST `/api/auth/register`, with `Content-Type: application/json`, the CSRF header from step 1 (normally `X-CSRF-TOKEN`), and this body:
-
-   ```json
-   {"username":"reviewer","password":"example-password"}
-   ```
-
-3. POST `/api/auth/login`, with the same CSRF header and `x-www-form-urlencoded` body parameters `username=reviewer` and `password=example-password`. Keep the new session cookie.
-4. GET `/api/auth/csrf` again after login. Use the newly returned token in the CSRF header for later write operations.
-5. POST `/api/products` with `Content-Type: application/json` and the CSRF header. Example:
-
-   ```json
-   {"name":"Coffee beans","description":"Floral medium roast","price":25.50}
-   ```
-
-   Example response:
-   ```json
-   {
-     "id": 1,
-     "name": "Coffee beans",
-     "description": "Floral medium roast",
-     "price": 25.50,
-     "createdAt": "2026-01-01T12:00:00Z"
-   }
-   ```
-
-Search and pagination:
+Example search:
 
 ```text
 GET /api/products?name=coffee&minPrice=10&maxPrice=50&page=0&size=10
 ```
 
-Filter fields are optional and combined with AND when provided. Name search is case-insensitive substring matching. Range endpoints are inclusive. Page is zero-based, and size must be between 1 and 100. Results are sorted newest-first. The response includes `content`, `page`, `size`, `totalElements` and `totalPages`.
+The search parameters are optional. Page numbering starts at zero.
 
-To update a product, send the same schema as create to `PUT /api/products/{id}`. Its original creation time is preserved. DELETE returns no response body. To sign out, POST `/api/auth/logout` with the CSRF token.
+## Testing
 
-### Errors
-
-Validation failures provide structured field messages:
-
-```json
-{
-  "status": 400,
-  "message": "Validation failed",
-  "errors": {"name": "Product name is required"}
-}
-```
-
-Other expected statuses: 401 unauthenticated or invalid login, 403 access denied/missing CSRF, 404 missing product, 409 duplicate username or database constraint conflict, 500 unexpected failure. Server exceptions are logged without exposing stack traces or passwords in API responses.
-
-## Tests and quality checks
-
-Windows:
-
-```powershell
-.\mvnw.cmd clean verify
-```
-
-Linux/macOS:
+Run the tests and verify code coverage:
 
 ```bash
 ./mvnw clean verify
 ```
 
-The suite includes controller unit tests and a full integration test covering registration, login, password hashing, CSRF enforcement, authorization, product CRUD, search, cache invalidation and logout. Tests use a separate in-memory H2 database, so local product data is not modified.
+On Windows, use `mvnw.cmd clean verify` (or `.\mvnw.cmd` in PowerShell).
 
-JaCoCo enforces a minimum **60% line coverage** across application classes during `verify`. Open `target/site/jacoco/index.html` for the report. Build a runnable JAR with `./mvnw clean package` (or the Windows equivalent); run it with `java -jar target/product-management-1.0.0.jar`.
+The latest build passed 11 tests with 94.19% line coverage. The minimum coverage is 60%. The JaCoCo report is available at `target/site/jacoco/index.html`.
 
-## Assumptions and implementation highlights
+To run the packaged application after building:
 
-- The catalog is shared by all registered users, since separate product ownership or administrator roles were not specified. Only authenticated users with the USER role can access product APIs.
-- Usernames are case-insensitive and unique; 3–50 ASCII letters, digits, dots, underscores or hyphens. Passwords must contain 8–72 characters and fit BCrypt's 72-byte limit. Only password hashes are persisted.
-- Product IDs are generated integers. A description is optional and defaults to an empty string. Price is a non-negative decimal with up to 12 integer digits and 2 fractional digits; no particular currency was specified. Creation time is server-generated in UTC with `Instant`, serialized as ISO 8601, equivalent in intent to the assessment's Date property.
-- Server-rendered Thymeleaf fulfills the Java-based view-engine interpretation; the browser uses vanilla JavaScript for REST API integration.
-- Search uses JPA Specifications and prepared parameters rather than string-concatenated SQL. No database entities or password hashes are directly exposed to API consumers.
-- Read endpoints use bounded Caffeine caches (500 entries each, 2-minute expiry). Successful mutations invalidate product and search caches. The cache is per application instance.
-- Java does not have JavaScript-style async/await keywords. The search endpoint returns a CompletableFuture from a bounded worker pool, with the JPA read transaction opened in the worker. JPA I/O remains blocking, but does not block the servlet request thread during the query. Writes are synchronous and transactional.
-- H2 and automatic schema updates are appropriate for a self-contained local assessment. For a real production deployment, use a managed transactional database with versioned migrations and backups, HTTPS, secure cookies (`SESSION_COOKIE_SECURE=true`), login rate limiting, externalized secrets, monitoring, and a shared cache or distributed invalidation where multiple instances are required.
-- This solution targets a local deployment. It does not include an external hosting subscription or a public repository.
+```bash
+java -jar target/product-management-1.0.0.jar
+```
 
-## Repository history
+## Assumptions and Notes
 
-The initial commit contains only framework setup, library dependencies and Maven Wrapper files. Later commits are grouped by authentication, product features, frontend, testing and documentation. Do not distribute private local database files or credentials; the `.gitignore` excludes these and build artifacts.
+- Usernames are unique and case-insensitive. Passwords are hashed using BCrypt.
+- All registered users can manage the same product catalog.
+- Product IDs and creation timestamps are generated by the server. Price is non-negative with up to two decimal places; no currency is fixed.
+- Product caches are cleared after successful data changes.
+- Product search runs asynchronously using `CompletableFuture` and a bounded executor. Other database operations are synchronous.
+- H2 keeps local setup simple. For production, a dedicated database, database migrations, HTTPS, and external configuration would be preferable.

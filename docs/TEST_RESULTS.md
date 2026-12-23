@@ -1,29 +1,25 @@
 # Verification summary
 
-The source was compiled with OpenJDK 21 targeting Java 17 bytecode and verified on Linux.
+The latest source was compiled using OpenJDK 21 targeting Java 17 and tested on Linux.
 
 ## Automated Maven verification
 
-Command: `mvn clean verify` (the project includes Maven Wrapper for repeatability).
+Command: `mvn clean verify` (the Maven Wrapper is included for repeatability).
 
 | Metric | Result |
 | --- | --- |
 | Controller unit tests | 10 passed |
-| Full Spring Boot integration tests | 1 passed |
+| Spring Boot integration tests | 1 passed |
 | Failures / errors / skipped | 0 / 0 / 0 |
-| JaCoCo line coverage | 92.78% (180 of 194 lines) |
-| JaCoCo branch coverage | 70.45% (31 of 44 branches) |
+| JaCoCo line coverage | 94.19% (227 of 241 lines) |
+| JaCoCo branch coverage | 70.00% (35 of 50 branches) |
 | Required minimum line coverage | 60% (passed) |
 | Spring Boot executable JAR | Built successfully |
 
-## Live HTTP smoke test
+The integration test covers registration, login, CSRF, session-based authorization, product CRUD, search, and cache invalidation.
 
-The packaged JAR was started from a clean temporary directory using its default file-based H2 configuration. It created its database automatically. A real HTTP client performed:
+## Manual verification
 
-- Unauthenticated redirect to login and successful rendering of login/register templates.
-- Registration, login, session cookie handling, CSRF token retrieval and refresh.
-- Loading the product dashboard and JavaScript resource.
-- Creating, searching, editing, reading and deleting a product.
-- Signing out, then being redirected to login again.
+An earlier build was run with a file-based H2 database and tested over HTTP through the registration, login, product management, and logout flow. The database was created automatically. The Java refactor was subsequently verified with the full automated suite above.
 
-All these HTTP operations passed. Both JavaScript files passed syntax checks. Full browser-driven UI testing could not be completed in the verification environment because its Chromium executable was unavailable; reviewers should also interact with the UI locally. Windows startup has not been executed in this Linux environment; the official Windows Maven Wrapper script is provided.
+Full browser-driven testing was not completed in the verification environment, and Windows startup was not tested there. The application includes the Windows and Linux/macOS Maven Wrapper scripts.
