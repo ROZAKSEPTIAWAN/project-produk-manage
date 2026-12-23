@@ -4,6 +4,10 @@ import jakarta.validation.ConstraintViolationException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.core.task.TaskRejectedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -45,6 +49,27 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiError> conflict(DataIntegrityViolationException ex) {
         log.warn("Database constraint conflict");
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of(409, "Data conflicts with an existing record"));
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiError> missingRoute(NoResourceFoundException ex) {
+        return ResponseEntity.status(404).body(ApiError.of(404, "Resource not found"));
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiError> unsupportedMethod(HttpRequestMethodNotSupportedException ex) {
+        return ResponseEntity.status(405).body(ApiError.of(405, "Method not allowed"));
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiError> unsupportedMedia(HttpMediaTypeNotSupportedException ex) {
+        return ResponseEntity.status(415).body(ApiError.of(415, "Unsupported media type"));
+    }
+
+    @ExceptionHandler(TaskRejectedException.class)
+    public ResponseEntity<ApiError> busy(TaskRejectedException ex) {
+        log.warn("Product query executor is busy");
+        return ResponseEntity.status(503).body(ApiError.of(503, "Service busy, please retry"));
     }
 
     @ExceptionHandler(Exception.class)

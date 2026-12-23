@@ -12,7 +12,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 import java.io.IOException;
 import java.util.Map;
@@ -49,7 +49,7 @@ public class SecurityConfig {
             .exceptionHandling(ex -> ex
                     .defaultAuthenticationEntryPointFor((request, response, exception) ->
                             write(response, mapper, 401, ApiError.of(401, "Authentication required")),
-                            new AntPathRequestMatcher("/api/**"))
+                            PathPatternRequestMatcher.withDefaults().matcher("/api/**"))
                     .accessDeniedHandler((request, response, exception) ->
                             write(response, mapper, 403, ApiError.of(403, "Access denied or invalid CSRF token"))));
         // Session fixation protection, secure defaults and CSRF validation remain enabled.
