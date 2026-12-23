@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" th:content="${_csrf.token}">
+    <meta name="csrf-header" th:content="${_csrf.headerName}">
+    <title>Create account | Product Manager</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/auth.js}"></script>
+</head>
+<body class="auth-page">
+<main class="auth-card">
+    <a class="brand" th:href="@{/login}"><span class="brand-mark">P</span> Product Manager</a>
+    <h1>Create an account</h1>
+    <p class="muted">Register to access the shared product catalog.</p>
+    <div id="feedback" class="alert" role="alert" hidden></div>
+    <form id="authForm" data-mode="register">
+        <label for="username">Username</label>
+        <input id="username" name="username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9_.\-]+" autocomplete="username" placeholder="e.g. alex">
+        <small>3–50 letters, numbers, dots, underscores or hyphens.</small>
+        <label for="password">Password</label>
+        <input id="password" name="password" required minlength="8" maxlength="72" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+        <label for="confirm">Confirm password</label>
+        <input id="confirm" name="confirm" required type="password" autocomplete="new-password" placeholder="Repeat your password">
+        <button type="submit" class="primary wide">Create account</button>
+    </form>
+    <p class="auth-footer">Already registered? <a th:href="@{/login}">Sign in</a></p>
+</main>
+</body>
+</html>

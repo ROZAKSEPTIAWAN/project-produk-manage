@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" th:content="${_csrf.token}">
+    <meta name="csrf-header" th:content="${_csrf.headerName}">
+    <title>Sign in | Product Manager</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script defer th:src="@{/js/auth.js}"></script>
+</head>
+<body class="auth-page">
+<main class="auth-card">
+    <a class="brand" th:href="@{/login}"><span class="brand-mark">P</span> Product Manager</a>
+    <h1>Welcome back</h1>
+    <p class="muted">Sign in to manage your product catalog.</p>
+    <div id="feedback" class="alert" role="alert" hidden></div>
+    <form id="authForm" data-mode="login">
+        <label for="username">Username</label>
+        <input id="username" name="username" required maxlength="50" autocomplete="username" placeholder="Your username">
+        <label for="password">Password</label>
+        <input id="password" name="password" required type="password" autocomplete="current-password" placeholder="Your password">
+        <button type="submit" class="primary wide">Sign in</button>
+    </form>
+    <p class="auth-footer">Don't have an account? <a th:href="@{/register}">Create account</a></p>
+</main>
+</body>
+</html>
