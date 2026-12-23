@@ -9,3 +9,5 @@
 .settings/
 .DS_Store
 .env
+
+.attach_pid*
